@@ -591,7 +591,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="mt-1.5 flex items-center gap-1.5 overflow-x-auto overflow-y-hidden pb-0.5 sm:mt-2 sm:gap-2.5">
+              <div className="mt-1.5 flex items-center gap-1.5 overflow-x-auto py-1 sm:mt-2 sm:gap-2.5">
                 {cpuCards.map((card) => (
                   <PlayingCard key={card.id} card={card} size="table" />
                 ))}
@@ -615,12 +615,12 @@ export default function App() {
                     }`}
                   >
                     {deck.length > 6 && (
-                      <div className="absolute top-1 left-1 h-20 w-14 rounded-md border border-amber-200/30 bg-[#5C0D16]" />
+                      <div className="absolute top-1 left-1 h-[70px] w-12 rounded-md border border-amber-200/30 bg-[#5C0D16]" />
                     )}
                     <PlayingCard faceDown size="sm" className="relative z-10" />
                   </button>
                 ) : (
-                  <div className="flex h-20 w-14 items-center justify-center rounded-md border border-dashed border-white/25 text-[10px] text-slate-400">
+                  <div className="flex h-[70px] w-12 items-center justify-center rounded-md border border-dashed border-white/25 text-[10px] text-slate-400">
                     0枚
                   </div>
                 )}
@@ -774,7 +774,7 @@ export default function App() {
               </div>
 
               <div className="mt-2 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-                <div className="flex items-center gap-1.5 overflow-x-auto overflow-y-hidden pb-0.5 sm:gap-2.5">
+                <div className="flex items-center gap-1.5 overflow-x-auto py-1 sm:gap-2.5">
                   {playerCards.map((card) => (
                     <PlayingCard key={card.id} card={card} size="table" />
                   ))}
