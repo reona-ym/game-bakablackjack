@@ -21,15 +21,15 @@ export function PlayingCard({
 
   const sizeClasses = {
     xs: 'w-11 h-16 rounded-md',
-    sm: 'w-14 h-20 rounded-md',
-    md: 'w-16 h-[92px] sm:w-20 sm:h-28 rounded-lg',
-    table: 'w-[68px] h-24 sm:w-[92px] sm:h-32 rounded-lg',
+    sm: 'w-12 h-[70px] rounded-md',
+    md: 'w-14 h-20 sm:w-20 sm:h-28 rounded-lg',
+    table: 'w-[58px] h-[84px] sm:w-[84px] sm:h-[120px] rounded-lg',
   }[size];
 
   if (faceDown || !card) {
     return (
       <div
-        className={`relative overflow-hidden border border-amber-200/70 bg-[#FAF3E6] p-[3px] shadow-lg select-none ${sizeClasses} ${className}`}
+        className={`relative shrink-0 overflow-hidden border border-amber-200/70 bg-[#FAF3E6] p-[3px] shadow-lg select-none ${sizeClasses} ${className}`}
       >
         <div className="relative h-full w-full overflow-hidden rounded-[4px] border border-rose-800/60 bg-gradient-to-br from-[#FDE68A] via-[#FEF3C7] to-[#FECDD3]">
           {!backImgFailed ? (
@@ -75,40 +75,40 @@ export function PlayingCard({
   const textColor = red ? 'text-[#C81E1E]' : 'text-[#111827]';
   const cornerRankSize =
     size === 'xs'
-      ? 'text-[11px]'
+      ? 'text-[10px]'
       : size === 'sm'
-        ? 'text-xs'
+        ? 'text-[11px]'
         : size === 'table'
-          ? 'text-sm sm:text-lg'
-          : 'text-sm sm:text-base';
+          ? 'text-xs sm:text-base'
+          : 'text-xs sm:text-base';
   const cornerSuitSize =
     size === 'xs'
-      ? 'text-[9px]'
+      ? 'text-[8px]'
       : size === 'sm'
-        ? 'text-[10px]'
+        ? 'text-[9px]'
         : size === 'table'
-          ? 'text-xs sm:text-sm'
-          : 'text-[11px] sm:text-xs';
+          ? 'text-[10px] sm:text-xs'
+          : 'text-[10px] sm:text-xs';
   const centerSuitSize =
     size === 'xs'
-      ? 'text-base'
+      ? 'text-sm'
       : size === 'sm'
-        ? 'text-lg'
+        ? 'text-base'
         : size === 'table'
-          ? 'text-2xl sm:text-4xl'
-          : 'text-2xl sm:text-3xl';
+          ? 'text-lg sm:text-3xl'
+          : 'text-lg sm:text-3xl';
 
   return (
     <div
-      className={`animate-card-deal relative flex shrink-0 flex-col justify-between border border-stone-300 bg-[#FAF8F5] p-1 sm:p-1.5 shadow-[0_6px_16px_rgba(0,0,0,0.38)] select-none ${sizeClasses} ${textColor} ${className}`}
+      className={`animate-card-deal relative flex shrink-0 items-center justify-center overflow-hidden border border-stone-300 bg-[#FAF8F5] shadow-[0_4px_12px_rgba(0,0,0,0.36)] select-none ${sizeClasses} ${textColor} ${className}`}
       aria-label={`${suitSymbol}${rankLabel} (${pointValue}点)`}
     >
       {/* Top-left rank & suit */}
-      <div className="flex flex-col items-center self-start leading-none">
+      <div className="absolute top-1 left-1 flex flex-col items-center leading-none sm:top-1.5 sm:left-1.5">
         <span className={`font-mono font-bold tracking-tight ${cornerRankSize}`}>
           {rankLabel}
         </span>
-        <span className={cornerSuitSize} aria-hidden="true">
+        <span className={`mt-px ${cornerSuitSize}`} aria-hidden="true">
           {suitSymbol}
         </span>
       </div>
@@ -119,18 +119,18 @@ export function PlayingCard({
           {suitSymbol}
         </span>
         {isSpecialValue && size !== 'xs' && size !== 'sm' && (
-          <span className="mt-0.5 font-mono text-[9px] font-bold text-stone-500 tabular-nums sm:text-[10px]">
+          <span className="mt-0.5 font-mono text-[8px] leading-none font-bold text-stone-500 tabular-nums sm:text-[10px]">
             ={pointValue}
           </span>
         )}
       </div>
 
       {/* Bottom-right inverted rank & suit */}
-      <div className="flex rotate-180 flex-col items-center self-end leading-none">
+      <div className="absolute right-1 bottom-1 flex rotate-180 flex-col items-center leading-none sm:right-1.5 sm:bottom-1.5">
         <span className={`font-mono font-bold tracking-tight ${cornerRankSize}`}>
           {rankLabel}
         </span>
-        <span className={cornerSuitSize} aria-hidden="true">
+        <span className={`mt-px ${cornerSuitSize}`} aria-hidden="true">
           {suitSymbol}
         </span>
       </div>
