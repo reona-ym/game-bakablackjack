@@ -591,7 +591,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="mt-1.5 flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:mt-2 sm:gap-2.5">
+              <div className="mt-1.5 flex items-center gap-1.5 overflow-x-auto overflow-y-hidden pb-0.5 sm:mt-2 sm:gap-2.5">
                 {cpuCards.map((card) => (
                   <PlayingCard key={card.id} card={card} size="table" />
                 ))}
@@ -774,7 +774,7 @@ export default function App() {
               </div>
 
               <div className="mt-2 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:gap-2.5">
+                <div className="flex items-center gap-1.5 overflow-x-auto overflow-y-hidden pb-0.5 sm:gap-2.5">
                   {playerCards.map((card) => (
                     <PlayingCard key={card.id} card={card} size="table" />
                   ))}
