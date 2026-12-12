@@ -1,0 +1,6 @@
+{
+  "name": "バカブラックジャック",
+  "description": "21を超えても負けにならない！お互いに引けなくなるまでカードを引き続け、数の大きさを競うCPU対戦トランプゲーム。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
