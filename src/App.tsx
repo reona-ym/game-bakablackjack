@@ -47,6 +47,8 @@ export default function App() {
   const [playerCards, setPlayerCards] = useState<Card[]>([]);
   const [cpuCards, setCpuCards] = useState<Card[]>([]);
   const [turnPhase, setTurnPhase] = useState<TurnPhase>('PLAYER_TURN');
+  const [playerStood, setPlayerStood] = useState(false);
+  const [cpuStood, setCpuStood] = useState(false);
   const [history, setHistory] = useState<RoundRecord[]>([]);
   const [paceMode, setPaceMode] = useState<PaceMode>('normal');
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -81,6 +83,7 @@ export default function App() {
   const playerCanDraw =
     gameState === 'PLAYING' &&
     turnPhase === 'PLAYER_TURN' &&
+    !playerStood &&
     canDrawMore(playerCards, deck.length);
 
   const latestRound = history.length > 0 ? history[history.length - 1] : null;
@@ -128,6 +131,8 @@ export default function App() {
       setDeck(remainingDeck);
       setPlayerCards(pCards);
       setCpuCards(cCards);
+      setPlayerStood(false);
+      setCpuStood(false);
       setRoundNumber(nextRoundNum);
 
       soundFX.playCardDeal();
@@ -157,7 +162,7 @@ export default function App() {
   }, [clearPendingTimer, startRoundFromDeck]);
 
   const handlePlayerDraw = useCallback(() => {
-    if (gameState !== 'PLAYING' || turnPhase !== 'PLAYER_TURN') return;
+    if (gameState !== 'PLAYING' || turnPhase !== 'PLAYER_TURN' || playerStood) return;
     if (!canDrawMore(playerCards, deck.length)) return;
 
     const [drawn, ...nextDeck] = deck;
@@ -174,8 +179,8 @@ export default function App() {
       soundFX.playLockOver21();
     }
 
-    const pCan = canDrawMore(nextPlayerCards, nextDeck.length);
-    const cCan = canDrawMore(cpuCards, nextDeck.length);
+    const pCan = !playerStood && canDrawMore(nextPlayerCards, nextDeck.length);
+    const cCan = !cpuStood && canDrawMore(cpuCards, nextDeck.length);
 
     if (!pCan && !cCan) {
       finalizeRound(nextPlayerCards, cpuCards, nextDeck, roundNumber);
@@ -186,23 +191,58 @@ export default function App() {
     }
   }, [
     cpuCards,
+    cpuStood,
     deck,
     finalizeRound,
     gameState,
     playerCards,
+    playerStood,
     roundNumber,
     turnPhase,
   ]);
 
-  // CPU Turn & Optional Auto-Draw Stepper
+  const handlePlayerStand = useCallback(() => {
+    if (gameState !== 'PLAYING' || turnPhase !== 'PLAYER_TURN' || playerStood) return;
+    if (playerTotal > OVER_LIMIT) return;
+
+    setPlayerStood(true);
+    soundFX.playStand();
+
+    const cCan = !cpuStood && canDrawMore(cpuCards, deck.length);
+    if (!cCan) {
+      finalizeRound(playerCards, cpuCards, deck, roundNumber);
+    } else {
+      setTurnPhase('CPU_TURN');
+    }
+  }, [
+    cpuCards,
+    cpuStood,
+    deck,
+    finalizeRound,
+    gameState,
+    playerCards,
+    playerStood,
+    playerTotal,
+    roundNumber,
+    turnPhase,
+  ]);
+
+  // CPU Turn Stepper
   useEffect(() => {
     if (gameState !== 'PLAYING') return;
 
     if (turnPhase === 'CPU_TURN') {
       const delay = paceMode === 'fast' ? 190 : 420;
       timerRef.current = window.setTimeout(() => {
-        if (!canDrawMore(cpuCards, deck.length)) {
-          const pCan = canDrawMore(playerCards, deck.length);
+        if (playerStood && cpuTotal > playerTotal) {
+          setCpuStood(true);
+          soundFX.playStand();
+          finalizeRound(playerCards, cpuCards, deck, roundNumber);
+          return;
+        }
+
+        if (cpuStood || !canDrawMore(cpuCards, deck.length)) {
+          const pCan = !playerStood && canDrawMore(playerCards, deck.length);
           if (pCan) {
             setTurnPhase('PLAYER_TURN');
           } else {
@@ -225,8 +265,16 @@ export default function App() {
           soundFX.playLockOver21();
         }
 
-        const pCan = canDrawMore(playerCards, nextDeck.length);
-        const cCan = canDrawMore(nextCpuCards, nextDeck.length);
+        if (playerStood && nextCpuTotal > playerTotal) {
+          if (nextCpuTotal <= OVER_LIMIT) {
+            setCpuStood(true);
+          }
+          finalizeRound(playerCards, nextCpuCards, nextDeck, roundNumber);
+          return;
+        }
+
+        const pCan = !playerStood && canDrawMore(playerCards, nextDeck.length);
+        const cCan = !cpuStood && canDrawMore(nextCpuCards, nextDeck.length);
 
         if (!pCan && !cCan) {
           finalizeRound(playerCards, nextCpuCards, nextDeck, roundNumber);
@@ -242,11 +290,15 @@ export default function App() {
   }, [
     clearPendingTimer,
     cpuCards,
+    cpuStood,
+    cpuTotal,
     deck,
     finalizeRound,
     gameState,
     paceMode,
     playerCards,
+    playerStood,
+    playerTotal,
     roundNumber,
     turnPhase,
   ]);
@@ -433,7 +485,7 @@ export default function App() {
                 <ul className="mt-3 space-y-1.5 border-t border-white/10 pt-3 text-xs text-slate-200 sm:mt-5 sm:space-y-2 sm:pt-4 sm:text-sm">
                   <li>
                     <span className="font-mono font-bold text-amber-300">01.</span>{' '}
-                    21超えOK・合計が大きい方が勝ち（22以上で停止）
+                    21超えOK・合計が大きい方が勝ち（21以下は途中で降りることも可）
                   </li>
                   <li>
                     <span className="font-mono font-bold text-amber-300">02.</span>{' '}
@@ -568,11 +620,13 @@ export default function App() {
                   <span className="text-[11px] text-slate-300 sm:text-xs">
                     {gameState === 'PLAYING' && turnPhase === 'CPU_TURN'
                       ? 'ドロー中...'
-                      : cpuOver
-                        ? '21超過・停止'
-                        : deck.length === 0
-                          ? '確定'
-                          : '待機中'}
+                      : cpuStood
+                        ? 'スタンド・確定'
+                        : cpuOver
+                          ? '21超過・停止'
+                          : deck.length === 0
+                            ? '確定'
+                            : '待機中'}
                   </span>
                 </div>
 
@@ -735,12 +789,18 @@ export default function App() {
                   </span>
                   <span
                     className={`text-[11px] font-semibold sm:text-xs ${
-                      playerOver ? 'text-amber-300' : 'text-slate-200'
+                      playerStood
+                        ? 'text-sky-300'
+                        : playerOver
+                          ? 'text-amber-300'
+                          : 'text-slate-200'
                     }`}
                   >
-                    {playerOver
-                      ? '21超過・停止'
-                      : `21まであと${OVER_LIMIT - playerTotal}`}
+                    {playerStood
+                      ? 'スタンド・確定'
+                      : playerOver
+                        ? '21超過・停止'
+                        : `21まであと${OVER_LIMIT - playerTotal}`}
                   </span>
                 </div>
 
@@ -780,24 +840,39 @@ export default function App() {
                   ))}
                 </div>
 
-                <div className="flex items-center shrink-0">
+                <div className="grid grid-cols-2 gap-2 md:flex md:items-center shrink-0">
+                  <button
+                    type="button"
+                    onClick={handlePlayerStand}
+                    disabled={!playerCanDraw}
+                    className={`flex min-h-11 items-center justify-center rounded-xl border px-3 py-2.5 text-xs font-bold transition-colors sm:px-5 sm:text-sm whitespace-nowrap shrink-0 ${
+                      playerCanDraw
+                        ? 'border-white/25 bg-white/10 text-slate-100 hover:bg-white/20 active:translate-y-px'
+                        : 'cursor-not-allowed border-white/10 bg-white/5 text-slate-500'
+                    }`}
+                  >
+                    {playerStood ? 'スタンド済み' : 'ここで降りる'}
+                  </button>
+
                   <button
                     type="button"
                     onClick={handlePlayerDraw}
                     disabled={!playerCanDraw}
-                    className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-6 py-2.5 text-sm font-bold transition-colors md:w-auto md:px-8 whitespace-nowrap shrink-0 ${
+                    className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-colors sm:px-7 sm:text-sm whitespace-nowrap shrink-0 ${
                       playerCanDraw
                         ? 'bg-amber-400 text-slate-950 shadow-lg hover:bg-amber-300 active:translate-y-px'
                         : 'cursor-not-allowed bg-white/10 text-slate-400'
                     }`}
                   >
-                    {playerOver
-                      ? '21超過・引けません'
-                      : deck.length === 0
-                        ? '山札なし'
-                        : turnPhase === 'CPU_TURN'
-                          ? 'CPUのターン'
-                          : 'カードを引く'}
+                    {playerStood
+                      ? 'スタンド済み'
+                      : playerOver
+                        ? '21超過・引けません'
+                        : deck.length === 0
+                          ? '山札なし'
+                          : turnPhase === 'CPU_TURN'
+                            ? 'CPUのターン'
+                            : 'カードを引く'}
                     {playerCanDraw && (
                       <span className="hidden rounded bg-black/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold sm:inline">
                         Space

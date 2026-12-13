@@ -50,8 +50,8 @@ export function RulesModal({ isOpen, onClose }: RulesModalProps) {
             バーストなし。互いに引けなくなった時点の合計が大きい方が勝ち。
           </li>
           <li>
-            <span className="font-bold text-amber-300">02. 22以上で停止：</span>
-            21以下なら引き続け、21を超えたらそれ以上引けません。
+            <span className="font-bold text-amber-300">02. スタンド＆22以上で停止：</span>
+            21以下ならカードを引くか「ここで降りる」を選べます。22以上になるとそれ以上引けません。
           </li>
           <li>
             <span className="font-bold text-amber-300">03. カード点数：</span>

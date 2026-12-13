@@ -91,6 +91,11 @@ class SoundEffects {
     this.playTone(660, 0.16, 'triangle', 0.07, 0.08);
   }
 
+  playStand() {
+    this.playTone(523.25, 0.09, 'sine', 0.06, 0);
+    this.playTone(440, 0.11, 'sine', 0.05, 0.06);
+  }
+
   playRoundWin() {
     this.playTone(523.25, 0.12, 'triangle', 0.08, 0);
     this.playTone(659.25, 0.12, 'triangle', 0.08, 0.09);
